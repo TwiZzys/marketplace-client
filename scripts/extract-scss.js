@@ -1,10 +1,10 @@
-import fs from 'fs';
-import path from 'path';
+import fs from "fs";
+import path from "path";
 
 // 1. Валідація аргументів
 const targetFileArg = process.argv[2];
 if (!targetFileArg) {
-  console.error('❌ Помилка: Вкажіть шлях до TSX файлу.');
+  console.error("❌ Помилка: Вкажіть шлях до TSX файлу.");
   process.exit(1);
 }
 
@@ -15,23 +15,26 @@ if (!fs.existsSync(absolutePath)) {
 }
 
 const fileDir = path.dirname(absolutePath);
-const fileNameWithoutExt = path.basename(absolutePath, path.extname(absolutePath));
+const fileNameWithoutExt = path.basename(
+  absolutePath,
+  path.extname(absolutePath),
+);
 
 // 2. Допоміжні функції
 function escapeRegExp(str) {
-  return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
 function toKebabCase(str) {
   return str
-    .replace(/([a-z0-9])([A-Z])/g, '$1-$2')
-    .replace(/([A-Z])([A-Z][a-z])/g, '$1-$2')
-    .replace(/[_\s]+/g, '-')
+    .replace(/([a-z0-9])([A-Z])/g, "$1-$2")
+    .replace(/([A-Z])([A-Z][a-z])/g, "$1-$2")
+    .replace(/[_\s]+/g, "-")
     .toLowerCase();
 }
 
 function stripComments(code, { keepStrings = true } = {}) {
-  let result = '';
+  let result = "";
   let i = 0;
   let inSingleQuote = false;
   let inDoubleQuote = false;
@@ -40,7 +43,7 @@ function stripComments(code, { keepStrings = true } = {}) {
   while (i < code.length) {
     const ch = code[i];
     const next = code[i + 1];
-    const isEscaped = code[i - 1] === '\\';
+    const isEscaped = code[i - 1] === "\\";
 
     if (keepStrings) {
       if (!inDoubleQuote && !inTemplate && ch === "'" && !isEscaped) {
@@ -55,7 +58,7 @@ function stripComments(code, { keepStrings = true } = {}) {
         i++;
         continue;
       }
-      if (!inSingleQuote && !inDoubleQuote && ch === '`' && !isEscaped) {
+      if (!inSingleQuote && !inDoubleQuote && ch === "`" && !isEscaped) {
         inTemplate = !inTemplate;
         result += ch;
         i++;
@@ -65,20 +68,20 @@ function stripComments(code, { keepStrings = true } = {}) {
 
     const insideString = inSingleQuote || inDoubleQuote || inTemplate;
 
-    if (!insideString && ch === '/' && next === '/') {
-      while (i < code.length && code[i] !== '\n') {
+    if (!insideString && ch === "/" && next === "/") {
+      while (i < code.length && code[i] !== "\n") {
         i++;
       }
       continue;
     }
 
-    if (!insideString && ch === '/' && next === '*') {
+    if (!insideString && ch === "/" && next === "*") {
       i += 2;
-      while (i < code.length && !(code[i] === '*' && code[i + 1] === '/')) {
+      while (i < code.length && !(code[i] === "*" && code[i + 1] === "/")) {
         i++;
       }
       i += 2;
-      result += ' ';
+      result += " ";
       continue;
     }
 
@@ -102,7 +105,7 @@ function readBalancedBlock(code, openIdx, openChar, closeChar) {
 
   for (let i = openIdx; i < code.length; i++) {
     const ch = code[i];
-    const isEscaped = code[i - 1] === '\\';
+    const isEscaped = code[i - 1] === "\\";
 
     if (!inDouble && !inTemplate && ch === "'" && !isEscaped) {
       inSingle = !inSingle;
@@ -112,7 +115,7 @@ function readBalancedBlock(code, openIdx, openChar, closeChar) {
       inDouble = !inDouble;
       continue;
     }
-    if (!inSingle && !inDouble && ch === '`' && !isEscaped) {
+    if (!inSingle && !inDouble && ch === "`" && !isEscaped) {
       inTemplate = !inTemplate;
       continue;
     }
@@ -139,14 +142,14 @@ function extractStringLiterals(expr) {
   while (i < expr.length) {
     const ch = expr[i];
 
-    if (ch === "'" || ch === '"' || ch === '`') {
+    if (ch === "'" || ch === '"' || ch === "`") {
       const quote = ch;
       i++;
-      let buf = '';
+      let buf = "";
 
       while (i < expr.length) {
         const cur = expr[i];
-        if (cur === '\\' && i + 1 < expr.length) {
+        if (cur === "\\" && i + 1 < expr.length) {
           buf += expr[i + 1];
           i += 2;
           continue;
@@ -170,7 +173,7 @@ function extractStringLiterals(expr) {
 }
 
 // 3. Читання TSX та збір класів із різних конструкцій
-const rawTsxContent = fs.readFileSync(absolutePath, 'utf8');
+const rawTsxContent = fs.readFileSync(absolutePath, "utf8");
 const tsxContent = stripComments(rawTsxContent, { keepStrings: true });
 
 const validClassNameRegex = /^[a-zA-Z_-][a-zA-Z0-9_-]*$/;
@@ -181,7 +184,7 @@ function addClassToken(token) {
   if (!cleanCls || cleanCls.length < 2) return;
   if (!validClassNameRegex.test(cleanCls)) return;
 
-  const baseBlock = cleanCls.split('__')[0].split('--')[0];
+  const baseBlock = cleanCls.split("__")[0].split("--")[0];
   if (!baseBlock || !validClassNameRegex.test(baseBlock)) return;
 
   if (!classesMap.has(baseBlock)) {
@@ -214,12 +217,12 @@ while ((attrMatch = classNameAttrRegex.exec(tsxContent)) !== null) {
   const startChar = tsxContent[idx];
   if (!startChar) continue;
 
-  if (startChar === '"' || startChar === "'" || startChar === '`') {
+  if (startChar === '"' || startChar === "'" || startChar === "`") {
     const quoted = extractStringLiterals(tsxContent.slice(idx));
     if (quoted[0]) collectFromStringFragment(quoted[0]);
     classNameAttrRegex.lastIndex = idx + 1;
-  } else if (startChar === '{') {
-    const balanced = readBalancedBlock(tsxContent, idx, '{', '}');
+  } else if (startChar === "{") {
+    const balanced = readBalancedBlock(tsxContent, idx, "{", "}");
     if (balanced) {
       collectFromExpression(balanced.content);
       classNameAttrRegex.lastIndex = balanced.endIdx + 1;
@@ -232,10 +235,10 @@ const helperCallRegex = /\b(?:s|clsx|classNames|cn)\s*\(/g;
 let callMatch;
 
 while ((callMatch = helperCallRegex.exec(tsxContent)) !== null) {
-  const openParenIdx = tsxContent.indexOf('(', callMatch.index);
+  const openParenIdx = tsxContent.indexOf("(", callMatch.index);
   if (openParenIdx === -1) continue;
 
-  const balanced = readBalancedBlock(tsxContent, openParenIdx, '(', ')');
+  const balanced = readBalancedBlock(tsxContent, openParenIdx, "(", ")");
   if (balanced) {
     collectFromExpression(balanced.content);
     helperCallRegex.lastIndex = balanced.endIdx + 1;
@@ -243,7 +246,7 @@ while ((callMatch = helperCallRegex.exec(tsxContent)) !== null) {
 }
 
 if (classesMap.size === 0) {
-  console.log('⚠️ Класів для БЕМ не знайдено.');
+  console.log("⚠️ Класів для БЕМ не знайдено.");
   process.exit(0);
 }
 
@@ -254,7 +257,7 @@ const filteredClassesMap = new Map();
 classesMap.forEach((classes, block) => {
   const normalizedBlock = toKebabCase(block);
   const isMainComponentBlock = normalizedBlock === mainBlockName;
-  const hasBemChildren = Array.from(classes).some(cls => cls !== block);
+  const hasBemChildren = Array.from(classes).some((cls) => cls !== block);
 
   if (isMainComponentBlock || hasBemChildren) {
     filteredClassesMap.set(block, classes);
@@ -264,18 +267,20 @@ classesMap.forEach((classes, block) => {
 });
 
 if (filteredClassesMap.size === 0) {
-  console.log('⚠️ Валідних БЕМ-блоків не виявлено.');
+  console.log("⚠️ Валідних БЕМ-блоків не виявлено.");
   process.exit(0);
 }
 
-const sortedEntries = Array.from(filteredClassesMap.entries()).sort(([blockA], [blockB]) => {
-  const aIsMain = toKebabCase(blockA) === mainBlockName;
-  const bIsMain = toKebabCase(blockB) === mainBlockName;
+const sortedEntries = Array.from(filteredClassesMap.entries()).sort(
+  ([blockA], [blockB]) => {
+    const aIsMain = toKebabCase(blockA) === mainBlockName;
+    const bIsMain = toKebabCase(blockB) === mainBlockName;
 
-  if (aIsMain && !bIsMain) return -1;
-  if (!aIsMain && bIsMain) return 1;
-  return 0;
-});
+    if (aIsMain && !bIsMain) return -1;
+    if (!aIsMain && bIsMain) return 1;
+    return 0;
+  },
+);
 
 // 5. Безпечний пошук меж БЕМ-блоку в SCSS з урахуванням рядків і коментарів
 function findBlockBounds(content, blockName) {
@@ -304,31 +309,31 @@ function findBlockBounds(content, blockName) {
         const next = content[i + 1];
 
         if (inLineComment) {
-          if (ch === '\n') inLineComment = false;
+          if (ch === "\n") inLineComment = false;
           continue;
         }
         if (inBlockComment) {
-          if (ch === '*' && next === '/') {
+          if (ch === "*" && next === "/") {
             inBlockComment = false;
             i++;
           }
           continue;
         }
         if (inSingle) {
-          if (ch === "'" && content[i - 1] !== '\\') inSingle = false;
+          if (ch === "'" && content[i - 1] !== "\\") inSingle = false;
           continue;
         }
         if (inDouble) {
-          if (ch === '"' && content[i - 1] !== '\\') inDouble = false;
+          if (ch === '"' && content[i - 1] !== "\\") inDouble = false;
           continue;
         }
 
-        if (ch === '/' && next === '/') {
+        if (ch === "/" && next === "/") {
           inLineComment = true;
           i++;
           continue;
         }
-        if (ch === '/' && next === '*') {
+        if (ch === "/" && next === "*") {
           inBlockComment = true;
           i++;
           continue;
@@ -342,9 +347,9 @@ function findBlockBounds(content, blockName) {
           continue;
         }
 
-        if (ch === ';') break;
+        if (ch === ";") break;
 
-        if (ch === '{') {
+        if (ch === "{") {
           openBraceIdx = i;
           break;
         }
@@ -363,31 +368,31 @@ function findBlockBounds(content, blockName) {
           const next = content[i + 1];
 
           if (inLineComment) {
-            if (ch === '\n') inLineComment = false;
+            if (ch === "\n") inLineComment = false;
             continue;
           }
           if (inBlockComment) {
-            if (ch === '*' && next === '/') {
+            if (ch === "*" && next === "/") {
               inBlockComment = false;
               i++;
             }
             continue;
           }
           if (inSingle) {
-            if (ch === "'" && content[i - 1] !== '\\') inSingle = false;
+            if (ch === "'" && content[i - 1] !== "\\") inSingle = false;
             continue;
           }
           if (inDouble) {
-            if (ch === '"' && content[i - 1] !== '\\') inDouble = false;
+            if (ch === '"' && content[i - 1] !== "\\") inDouble = false;
             continue;
           }
 
-          if (ch === '/' && next === '/') {
+          if (ch === "/" && next === "/") {
             inLineComment = true;
             i++;
             continue;
           }
-          if (ch === '/' && next === '*') {
+          if (ch === "/" && next === "*") {
             inBlockComment = true;
             i++;
             continue;
@@ -401,8 +406,8 @@ function findBlockBounds(content, blockName) {
             continue;
           }
 
-          if (ch === '{') depth++;
-          if (ch === '}') {
+          if (ch === "{") depth++;
+          if (ch === "}") {
             depth--;
             if (depth === 0) {
               closeBraceIdx = i;
@@ -412,7 +417,11 @@ function findBlockBounds(content, blockName) {
         }
 
         if (closeBraceIdx !== -1) {
-          return { start: foundIdx, end: closeBraceIdx, openBrace: openBraceIdx };
+          return {
+            start: foundIdx,
+            end: closeBraceIdx,
+            openBrace: openBraceIdx,
+          };
         }
       }
     }
@@ -424,10 +433,10 @@ function findBlockBounds(content, blockName) {
 }
 
 function buildSelector(block, cls) {
-  if (cls.includes('__')) {
+  if (cls.includes("__")) {
     return `&__${cls.slice(`${block}__`.length)}`;
   }
-  if (cls.includes('--')) {
+  if (cls.includes("--")) {
     return `&${cls.slice(block.length)}`;
   }
   return `.${cls}`;
@@ -435,7 +444,7 @@ function buildSelector(block, cls) {
 
 // Модифікатори одразу після свого базового елемента або блоку
 function orderBlockClasses(block, classesSet) {
-  const rawList = Array.from(classesSet).filter(cls => cls !== block);
+  const rawList = Array.from(classesSet).filter((cls) => cls !== block);
 
   const blockModifiers = [];
   const baseElements = [];
@@ -443,12 +452,12 @@ function orderBlockClasses(block, classesSet) {
   const orphanModifiers = [];
 
   for (const cls of rawList) {
-    if (!cls.includes('--')) {
+    if (!cls.includes("--")) {
       baseElements.push(cls);
       continue;
     }
 
-    const baseBeforeMod = cls.split('--')[0];
+    const baseBeforeMod = cls.split("--")[0];
     if (baseBeforeMod === block) {
       blockModifiers.push(cls);
     } else if (rawList.includes(baseBeforeMod)) {
@@ -485,17 +494,17 @@ function generateBlockContent(block, classes) {
   const lines = [`.${block} {`];
   const orderedClasses = orderBlockClasses(block, classes);
 
-  orderedClasses.forEach(cls => {
+  orderedClasses.forEach((cls) => {
     const selector = buildSelector(block, cls);
-    lines.push(`  ${selector} {`, `    `, `  }`);
+    lines.push(`\t${selector} {`, "", "\t}");
   });
 
-  lines.push(`}`);
-  return lines.join('\n');
+  lines.push("}");
+  return lines.join("\n");
 }
 
 // 6. Синхронізація SCSS без затирання існуючих стилів
-const scssDir = path.join(fileDir, 'scss');
+const scssDir = path.join(fileDir, "scss");
 if (!fs.existsSync(scssDir)) {
   fs.mkdirSync(scssDir, { recursive: true });
 }
@@ -504,8 +513,8 @@ const outputPath = path.join(scssDir, `${fileNameWithoutExt}.module.scss`);
 const fileAlreadyExists = fs.existsSync(outputPath);
 
 let scssContent = fileAlreadyExists
-  ? fs.readFileSync(outputPath, 'utf8')
-  : `@use '@scss/vars' as *;\n\n`;
+  ? fs.readFileSync(outputPath, "utf8")
+  : `@use "@scss/vars" as *;\n\n`;
 
 let globalHasChanges = false;
 
@@ -520,19 +529,21 @@ sortedEntries.forEach(([block, classes]) => {
   } else {
     const blockBody = scssContent.slice(bounds.openBrace + 1, bounds.end);
     const orderedClasses = orderBlockClasses(block, classes);
-    let additions = '';
+    let additions = "";
 
-    orderedClasses.forEach(cls => {
+    orderedClasses.forEach((cls) => {
       const selector = buildSelector(block, cls);
 
       if (!hasSelectorInBlock(blockBody, selector)) {
-        additions += `  ${selector} {\n    \n  }\n`;
+        additions += `\t${selector} {\n\n\t}\n`;
       }
     });
 
     if (additions) {
-      const needsLeadingNewline = !scssContent.slice(0, bounds.end).endsWith('\n');
-      const prefix = needsLeadingNewline ? '\n' : '';
+      const needsLeadingNewline = !scssContent
+        .slice(0, bounds.end)
+        .endsWith("\n");
+      const prefix = needsLeadingNewline ? "\n" : "";
       scssContent =
         scssContent.slice(0, bounds.end) +
         prefix +
@@ -546,21 +557,23 @@ sortedEntries.forEach(([block, classes]) => {
 });
 
 if (globalHasChanges || !fileAlreadyExists) {
-  fs.writeFileSync(outputPath, `${scssContent.trimEnd()}\n`, 'utf8');
-  console.log(`✅ SCSS файл успішно оновлено: ${path.relative(process.cwd(), outputPath)}`);
+  fs.writeFileSync(outputPath, `${scssContent.trimEnd()}\n`, "utf8");
+  console.log(
+    `✅ SCSS файл успішно оновлено: ${path.relative(process.cwd(), outputPath)}`,
+  );
 } else {
   console.log(`✨ Усі стилі актуальні, змін немає.`);
 }
 
 // 7. Автоматичне додавання імпорту в TSX (без дублювання, з підтримкою багаторядкових імпортів)
-const currentTsx = fs.readFileSync(absolutePath, 'utf8');
+const currentTsx = fs.readFileSync(absolutePath, "utf8");
 const styleImportPattern = new RegExp(
-  `from\\s+['"][^'"]*${escapeRegExp(fileNameWithoutExt)}\\.module\\.scss['"]`
+  `from\\s+["'][^"']*${escapeRegExp(fileNameWithoutExt)}\\.module\\.scss["']`,
 );
 
 if (!styleImportPattern.test(currentTsx)) {
-  const importStatement = `import styles from './scss/${fileNameWithoutExt}.module.scss';`;
-  const lines = currentTsx.split('\n');
+  const importStatement = `import style from "./scss/${fileNameWithoutExt}.module.scss";`;
+  const lines = currentTsx.split("\n");
 
   let lastImportEndIndex = -1;
   let inMultilineImport = false;
@@ -568,15 +581,15 @@ if (!styleImportPattern.test(currentTsx)) {
   lines.forEach((line, idx) => {
     const trimmed = line.trim();
 
-    if (trimmed.startsWith('import ')) {
-      inMultilineImport = !trimmed.includes(';') && !/\bfrom\b/.test(trimmed);
+    if (trimmed.startsWith("import ")) {
+      inMultilineImport = !trimmed.includes(";") && !/\bfrom\b/.test(trimmed);
       lastImportEndIndex = idx;
       return;
     }
 
     if (inMultilineImport) {
       lastImportEndIndex = idx;
-      if (trimmed.includes(';') || /\bfrom\b/.test(trimmed)) {
+      if (trimmed.includes(";") || /\bfrom\b/.test(trimmed)) {
         inMultilineImport = false;
       }
     }
@@ -588,6 +601,6 @@ if (!styleImportPattern.test(currentTsx)) {
     lines.unshift(importStatement);
   }
 
-  fs.writeFileSync(absolutePath, lines.join('\n'), 'utf8');
+  fs.writeFileSync(absolutePath, lines.join("\n"), "utf8");
   console.log(`🔗 Автоматично додано імпорт стилів у TSX файл.`);
 }

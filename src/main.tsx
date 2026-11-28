@@ -1,11 +1,18 @@
-import React from 'react';
-import ReactDOM from 'react-dom/client';
-import App from './App';
-import "@scss/main.scss";
-import {BrowserRouter} from "react-router-dom";
+import { BrowserRouter } from 'react-router-dom';
 
-ReactDOM.createRoot(document.getElementById('root')!).render(
-  <BrowserRouter>
-    <App/>
-  </BrowserRouter>
+import ReactDOM from 'react-dom/client';
+
+import App from './App';
+
+import '@scss/main.scss';
+
+const rootElement = document.getElementById('root');
+if (!rootElement) {
+	throw new Error('Root element #root not found');
+}
+
+ReactDOM.createRoot(rootElement).render(
+	<BrowserRouter>
+		<App />
+	</BrowserRouter>,
 );

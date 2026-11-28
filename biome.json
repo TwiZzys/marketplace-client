@@ -1,0 +1,50 @@
+{
+  "$schema": "https://biomejs.dev/schemas/2.6.9/schema.json",
+  "vcs": {
+    "enabled": true,
+    "clientKind": "git",
+    "useIgnoreFile": true
+  },
+  "files": {
+    "ignoreUnknown": false
+  },
+  "formatter": {
+    "enabled": true,
+    "indentStyle": "tab"
+  },
+  "linter": {
+    "enabled": true,
+    "rules": {
+      "preset": "recommended"
+    }
+  },
+  "javascript": {
+    "formatter": {
+      "quoteStyle": "single"
+    }
+  },
+  "assist": {
+    "enabled": true,
+    "actions": {
+      "source": {
+        "organizeImports": {
+          "level": "on",
+          "options": {
+            "sortBareImports": true,
+            "groups": [
+              ["react", "react-*"],
+              ":BLANK_LINE:",
+              [":PACKAGE:", "!@/**", "!@components/**", "!@scss/**"],
+              ":BLANK_LINE:",
+              ["@components/**", "@/**", "@scss/**", "!**/*.scss", "!**/*.css"],
+              ":BLANK_LINE:",
+              [":PATH:", "!**/*.scss", "!**/*.css"],
+              ":BLANK_LINE:",
+              ["**/*.scss", "**/*.css"]
+            ]
+          }
+        }
+      }
+    }
+  }
+}
