@@ -1,1 +1,543 @@
 @use "@scss/vars" as *;
+
+.header {
+	padding-top: 20px;
+
+	&__inner {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		position: relative;
+		margin-bottom: 25px;
+	}
+
+	&__add {
+		@include roboto-var(500);
+		display: flex;
+		align-items: center;
+		gap: 5px;
+		border: 2px solid black;
+		border-radius: 15px;
+		padding: 12px 17px;
+		transition:
+			color 0.5s ease,
+			border-color 0.5s ease;
+
+		&:hover {
+			color: $red;
+			border: 2px solid $red;
+		}
+
+		:global(body.dark) & {
+			border-color: $white;
+
+			&:hover {
+				border-color: $red;
+			}
+		}
+
+		@include media(1120) {
+			padding: 10px;
+			span {
+				display: none;
+			}
+		}
+
+		@include media(950) {
+			padding: 0;
+			margin-left: 20px;
+		}
+	}
+}
+
+.logo {
+	@include media(950) {
+		margin-right: auto;
+	}
+
+	&__picture {
+		@include aspect-ratio(70, null, cover);
+
+		@include media(950) {
+			@include aspect-ratio(50, null, cover);
+		}
+	}
+}
+
+.menu {
+	@include media(950) {
+		order: 1;
+		margin-left: auto;
+	}
+
+	&__btn {
+		display: none;
+
+		@include media(950) {
+			display: block;
+		}
+	}
+
+	&__list {
+		display: flex;
+		gap: 30px;
+
+		@include media(1120) {
+			gap: 20px;
+		}
+
+		@include media(950) {
+			flex-direction: column;
+			align-items: center;
+			position: absolute;
+			left: 0;
+			right: 0;
+			top: 100%;
+			background-color: #fff;
+			padding: 20px;
+			box-shadow: 0 10px 20px rgba(0, 0, 0, 0.05);
+			z-index: 10;
+			color: $black;
+			opacity: 0;
+			visibility: hidden;
+			pointer-events: none;
+			transform: translateY(-10px);
+			transition:
+				opacity 0.3s ease,
+				transform 0.3s ease,
+				visibility 0.3s ease;
+
+			:global(body.dark) & {
+				background-color: $black;
+				color: $white;
+				box-shadow: 0 18px 25px -4px rgba(0, 0, 0, 0.15);
+			}
+
+			&--open {
+				opacity: 1;
+				visibility: visible;
+				pointer-events: auto;
+				transform: translateY(0);
+			}
+		}
+	}
+
+	&__item {
+		position: relative;
+
+		@include media(950) {
+			width: 100%;
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+		}
+	}
+
+	// Універсальна кнопка випадаючого списку
+	&__dropdown-toggle {
+		@include roboto-var(500);
+		text-transform: uppercase;
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		background: transparent;
+		border: none;
+		cursor: pointer;
+		font-size: inherit;
+		position: relative;
+		padding: 0 0 2px;
+		transition: color 0.5s ease;
+
+		&::after {
+			content: "";
+			position: absolute;
+			bottom: 0;
+			left: 0;
+			width: 0;
+			height: 2px;
+			background-color: $red;
+			transition:
+				width 0.3s ease,
+				background-color 0.3s ease;
+		}
+
+		// Активний розділ (коли випадашка закрита) — синій
+		&.menu__link--active {
+			color: $blue;
+
+			&::after {
+				width: 100%;
+				background-color: $blue;
+			}
+
+			&:hover {
+				color: $blue;
+			}
+		}
+
+		// При наведенні (якщо не активний) АБО коли випадашка відкрита — світиться червоним
+		&:not(.menu__link--active):hover,
+		&--open,
+		&--open:hover {
+			color: $red;
+
+			&::after {
+				width: 100%;
+				background-color: $red;
+			}
+		}
+
+		@include media(950) {
+			display: flex;
+			justify-content: center;
+			align-items: center;
+			width: auto;
+			gap: 8px;
+		}
+	}
+
+	// Випадаюче меню
+	&__dropdown {
+		position: absolute;
+		top: calc(100% + 8px);
+		left: 0;
+		min-width: 200px;
+		display: flex;
+		flex-direction: column;
+		gap: 4px;
+		padding: 8px;
+		border-radius: 12px;
+		background-color: #fff;
+		border: 1px solid rgba(0, 0, 0, 0.08);
+		box-shadow: 0 15px 20px -5px rgba(0, 0, 0, 0.08);
+		z-index: 20;
+		opacity: 0;
+		visibility: hidden;
+		pointer-events: none;
+		transform: translateY(-8px);
+		transition:
+			opacity 0.25s ease,
+			transform 0.25s ease,
+			visibility 0.25s ease;
+
+		// Невидимий місток, щоб мишка не провалювалася між кнопкою і списком
+		&::before {
+			content: "";
+			position: absolute;
+			top: -12px;
+			left: 0;
+			width: 100%;
+			height: 12px;
+			background: transparent;
+		}
+
+		:global(body.dark) & {
+			background-color: $black;
+			border-color: rgba(255, 255, 255, 0.1);
+			box-shadow: 0 18px 25px -4px rgba(0, 0, 0, 0.3);
+		}
+
+		&--open {
+			opacity: 1;
+			visibility: visible;
+			pointer-events: auto;
+			transform: translateY(0);
+		}
+
+		// Мобільна адаптація випадайки
+		@include media(950) {
+			position: static;
+			display: none;
+			flex-direction: column;
+			align-items: center;
+			width: 100%;
+			box-shadow: none;
+			border: none;
+			background-color: transparent;
+			padding: 0;
+			margin-top: 6px;
+			margin-bottom: 6px;
+			transform: none;
+			opacity: 1;
+			visibility: visible;
+			pointer-events: auto;
+			transition: none;
+
+			&::before {
+				display: none;
+			}
+
+			&--open {
+				display: flex;
+				padding: 10px 0;
+			}
+		}
+	}
+
+	&__link {
+		@include roboto-var(500);
+		text-transform: uppercase;
+		position: relative;
+		padding-bottom: 2px;
+		transition: color 0.5s ease;
+		background: transparent;
+		border: none;
+		cursor: pointer;
+		font-size: inherit;
+
+		&::after {
+			content: "";
+			position: absolute;
+			bottom: 0;
+			left: 0;
+			width: 0;
+			height: 2px;
+			background-color: $red;
+			transition:
+				width 0.3s ease,
+				background-color 0.3s ease;
+		}
+
+		&:not(&--active):hover {
+			color: $red;
+
+			&::after {
+				width: 100%;
+				background-color: $red;
+			}
+		}
+
+		@include media(950) {
+			display: inline-flex;
+			justify-content: center;
+			align-items: center;
+		}
+	}
+
+	&__link--active {
+		color: $blue;
+
+		&::after {
+			width: 100%;
+			background-color: $blue;
+		}
+
+		&:hover {
+			color: $blue;
+		}
+	}
+}
+
+// Посилання всередині випадаючого списку
+.dropdown-link {
+	@include roboto-var(500);
+	display: block;
+	padding: 8px 12px;
+	border-radius: 8px;
+	color: $black;
+	text-transform: none;
+	font-size: 14px;
+	text-align: center;
+	transition:
+		background-color 0.2s ease,
+		color 0.2s ease;
+
+	&:not(&--active):hover {
+		background-color: rgba(0, 0, 0, 0.05);
+		color: $red;
+	}
+
+	&--active {
+		color: $blue;
+		background-color: rgba(0, 0, 0, 0.05);
+
+		&:hover {
+			color: $blue;
+			background-color: rgba(0, 0, 0, 0.05);
+		}
+	}
+
+	:global(body.dark) & {
+		color: $white;
+
+		&:not(&--active):hover {
+			color: $red;
+		}
+
+		&--active {
+			color: $blue;
+		}
+	}
+
+	@include media(950) {
+		text-transform: uppercase;
+		display: inline-block;
+		position: relative;
+		padding: 6px 0;
+		margin: 8px auto;
+		background-color: transparent;
+		border-radius: 0;
+		font-size: inherit;
+		color: inherit;
+		text-align: center;
+
+		&::after {
+			content: "";
+			position: absolute;
+			bottom: 0;
+			left: 0;
+			width: 0;
+			height: 2px;
+			background-color: $red;
+			transition:
+				width 0.3s ease,
+				background-color 0.3s ease;
+		}
+
+		&:not(&--active):hover {
+			background-color: transparent;
+			color: $red;
+
+			&::after {
+				width: 100%;
+				background-color: $red;
+			}
+		}
+
+		&--active {
+			color: $blue;
+			background-color: transparent;
+
+			&::after {
+				width: 100%;
+				background-color: $blue;
+			}
+
+			&:hover {
+				color: $blue;
+				background-color: transparent;
+			}
+		}
+
+		:global(body.dark) & {
+			&:not(&--active):hover {
+				color: $red;
+			}
+		}
+	}
+}
+
+// Стрілочка випадаючого списку (без стрибків геометрії)
+.arrow {
+	display: inline-block;
+	width: 6px;
+	height: 6px;
+	border-right: 2px solid currentColor;
+	border-bottom: 2px solid currentColor;
+	transform: translateY(-1px) rotate(45deg);
+	transform-origin: center;
+	transition: transform 0.25s ease;
+	flex-shrink: 0;
+	pointer-events: none;
+
+	&.open {
+		transform: translateY(2px) rotate(-135deg);
+	}
+}
+
+.actions {
+	display: flex;
+	gap: 10px;
+	line-height: 0;
+	position: relative;
+
+	@include media(950) {
+		gap: 20px;
+	}
+
+	&__icon {
+		transition: color 0.5s ease;
+
+		&:hover {
+			color: $red;
+		}
+	}
+}
+
+.theme-toggle {
+	position: relative;
+	background: transparent;
+	border: none;
+	cursor: pointer;
+	padding: 0;
+
+	&__popup {
+		position: absolute;
+		top: 100%;
+		left: 0;
+		width: 100%;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 4px;
+		padding: 6px;
+		border-radius: 12px;
+		margin-top: 6px;
+		background-color: #fff;
+		border: 1px solid rgba(0, 0, 0, 0.08);
+		box-shadow: 0 15px 20px -5px rgba(0, 0, 0, 0.08);
+		z-index: 10;
+
+		:global(body.dark) & {
+			background-color: $black;
+			border-color: rgba(255, 255, 255, 0.1);
+			box-shadow: 0 18px 25px -4px rgba(0, 0, 0, 0.3);
+		}
+	}
+
+	&__option {
+		background: transparent;
+		border: none;
+		cursor: pointer;
+		border-radius: 8px;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 100%;
+		padding: 8px;
+		color: $black;
+		transition:
+			background-color 0.2s ease,
+			color 0.2s ease;
+
+		&:not(&--active):hover {
+			background-color: rgba(0, 0, 0, 0.05);
+			color: $red;
+		}
+
+		&--active {
+			background-color: rgba(0, 0, 0, 0.08);
+
+			&:hover {
+				background-color: rgba(0, 0, 0, 0.08);
+			}
+		}
+
+		:global(body.dark) & {
+			color: $white;
+
+			&:not(&--active):hover {
+				background-color: rgba(255, 255, 255, 0.1);
+				color: $red;
+			}
+
+			&--active {
+				background-color: rgba(255, 255, 255, 0.15);
+
+				&:hover {
+					background-color: rgba(255, 255, 255, 0.15);
+				}
+			}
+		}
+	}
+}
