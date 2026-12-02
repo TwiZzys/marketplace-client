@@ -1,12 +1,19 @@
-import { Header } from '@/components/';
-import { useSvgSprite } from '@/hooks/';
+import { Route, Routes } from 'react-router-dom';
+
+import { useSvgSprite } from '@hooks/';
+import { MainLayout } from '@layouts/MainLayout';
+
+import {Home, NotFound} from "@/pages";
 
 export default function App() {
-	useSvgSprite(); // інжект спрайту на сторінку якщо потрібно
+	useSvgSprite();
 
 	return (
-		<div className="container">
-			<Header />
-		</div>
+		<Routes>
+			<Route element={<MainLayout />}>
+        <Route path="/" element={<Home />} />
+				<Route path="*" element={<NotFound />} />
+			</Route>
+		</Routes>
 	);
 }
