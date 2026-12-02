@@ -1,1 +1,1 @@
-export * from './helpers/classNames';
+export {getUniqueAndSorted} from './getUniqueAndSorted';

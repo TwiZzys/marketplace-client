@@ -1,9 +1,7 @@
-import fs from "node:fs";
-import fsp from "node:fs/promises";
-import path from "node:path";
 import react from "@vitejs/plugin-react";
 import browserslistToEsbuild from "browserslist-to-esbuild";
 import { defineConfig } from "vite";
+
 import {
 	runFaviconConvert,
 	startFaviconWatcher,
@@ -14,12 +12,17 @@ import {
 	startImageWatcher,
 } from "./vite/tasks/imagesConvert.js";
 import runSvgSprite from "./vite/tasks/svgSprite.js";
+
+import fs from "node:fs";
+import fsp from "node:fs/promises";
+import path from "node:path";
 export default defineConfig(({ command }) => {
 	const isProd = command === "build";
 
 	return {
 		root: import.meta.dirname + "/src",
 		publicDir: import.meta.dirname + "/public",
+    envDir: import.meta.dirname,
 		base: "/",
 		plugins: [
 			react(),

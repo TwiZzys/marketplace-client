@@ -25,7 +25,8 @@
 			"@scss/*": ["./src/scss/*"],
 			"@shared/*": ["./src/shared/*"],
 			"@lt/*": ["./src/types/*"],
-			"@utils/*": ["./src/utils/*"]
+			"@utils/*": ["./src/utils/*"],
+			"@consts/*": ["./src/constants/*"]
 		}
 	},
 	"include": ["src"]
